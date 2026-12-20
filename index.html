@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salma Events — Review the four options</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:#111;font:16px/1.6 Arial,Helvetica,sans-serif}
+  main{max-width:780px;margin:0 auto;padding:36px 20px 56px}
+  .instructions{margin:0 0 24px;padding:20px;border:1px solid #111}
+  .instructions h1{font-family:Georgia,serif;font-weight:400;font-size:1.7rem;line-height:1.2;margin:0 0 12px}
+  .instructions ol{margin:0 0 12px;padding-left:22px}
+  .instructions li{margin:7px 0}
+  .instructions p{margin:0}
+  .instructions p + p{margin-top:10px}
+  .review-summary{font-weight:700}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .option{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 22px;border:1px solid #111;background:#fff;color:#111;text-decoration:none}
+  .option:hover,.option:focus-visible{background:#111;color:#fff;outline:none}
+  .option-num{font-family:Arial,Helvetica,sans-serif;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+  .option-name{flex:1 1 auto;font-family:Georgia,"Times New Roman",serif;font-size:1.15rem;line-height:1.25}
+  .option-status{font-family:Arial,Helvetica,sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#555;white-space:nowrap}
+  .option:hover .option-status,.option:focus-visible .option-status{color:#fff}
+  .option-status.is-reviewed{color:#111;font-weight:700}
+  .option:hover .option-status.is-reviewed,.option:focus-visible .option-status.is-reviewed{color:#fff}
+  .final{margin-top:28px;padding-top:24px;border-top:1px solid #111}
+  .final h2{font-family:Georgia,serif;font-weight:400;font-size:1.5rem;line-height:1.2;margin:0 0 8px}
+  .final p{margin:0 0 12px}
+  .final label{display:block;font-weight:600;margin-bottom:8px}
+  .final textarea{display:block;width:100%;min-height:140px;padding:14px;border:1px solid #111;background:#fff;color:#111;font:inherit;resize:vertical}
+  .final textarea:focus{outline:2px solid #111;outline-offset:2px}
+  .final-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+  .final button{padding:12px 18px;border:1px solid #111;background:#fff;color:#111;font:inherit;cursor:pointer}
+  .final button:hover{background:#111;color:#fff}
+  .final button:focus-visible{outline:2px solid #111;outline-offset:2px}
+  .final-status{font-size:.85rem;color:#333}
+  @media(max-width:600px){main{padding:24px 14px 40px}.instructions{padding:16px}.option{padding:16px 18px}}
+</style>
+</head>
+<body>
+<main>
+  <section class="instructions" aria-labelledby="how-to-review">
+    <h1 id="how-to-review">How to review</h1>
+    <ol>
+      <li>Open one of the four options below.</li>
+      <li><strong>Right-click</strong> anywhere on the page, choose <strong>Leave feedback</strong>, pick a rating from 1 to 5 and add a comment.</li>
+      <li>Use the <strong>Review home</strong> button at the top-right to come back and open the next option.</li>
+    </ol>
+    <p class="review-summary" id="review-summary">You have reviewed 0 of 4 options.</p>
+    <p>Please review all four options. Your feedback is saved as you go.</p>
+  </section>
+
+  <nav class="options" aria-label="The four website options">
+    <a class="option" href="01-luxury-editorial.html">
+      <span class="option-num">01</span>
+      <span class="option-name">Luxury Editorial</span>
+      <span class="option-status" data-status="01">No feedback yet</span>
+    </a>
+    <a class="option" href="02-romantic-story.html">
+      <span class="option-num">02</span>
+      <span class="option-name">Romantic Story</span>
+      <span class="option-status" data-status="02">No feedback yet</span>
+    </a>
+    <a class="option" href="03-grand-transformation.html">
+      <span class="option-num">03</span>
+      <span class="option-name">Grand Transformation</span>
+      <span class="option-status" data-status="03">No feedback yet</span>
+    </a>
+    <a class="option" href="04-cultural-atelier.html">
+      <span class="option-num">04</span>
+      <span class="option-name">Cultural Atelier</span>
+      <span class="option-status" data-status="04">No feedback yet</span>
+    </a>
+  </nav>
+
+  <form class="final" id="final-form" novalidate>
+    <h2>Final notes</h2>
+    <p>What would you like to keep or implement in the final website?</p>
+    <label for="final-notes">Your final notes</label>
+    <textarea id="final-notes" name="final_notes" rows="5" placeholder="Describe what you want to keep, change or combine..."></textarea>
+    <div class="final-row">
+      <button type="submit" id="save-final">Save final notes</button>
+      <span class="final-status" id="final-status" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+</main>
+
+<script src="feedback/config.js"></script>
+<script src="feedback/store.js"></script>
+<script>
+(function () {
+  var FB = window.FB;
+  if (!FB) return;
+
+  var layoutIds = ['01', '02', '03', '04'];
+  var summary = document.getElementById('review-summary');
+  var form = document.getElementById('final-form');
+  var textarea = document.getElementById('final-notes');
+  var finalStatus = document.getElementById('final-status');
+
+  function notes() { return FB.loadNotes(); }
+
+  function renderStatus() {
+    var all = notes();
+    var reviewed = 0;
+    layoutIds.forEach(function (id) {
+      var count = all.filter(function (n) { return n.layout_id === id; }).length;
+      if (count) reviewed += 1;
+      var el = document.querySelector('[data-status="' + id + '"]');
+      if (!el) return;
+      el.textContent = count ? 'Feedback left (' + count + ')' : 'No feedback yet';
+      el.classList.toggle('is-reviewed', count > 0);
+    });
+    if (summary) {
+      summary.textContent = reviewed === 4
+        ? 'You have reviewed all four options.'
+        : 'You have reviewed ' + reviewed + ' of 4 options.';
+    }
+  }
+
+  function finalNote() {
+    return notes().filter(function (n) { return n.layout_id === 'final'; })[0] || null;
+  }
+
+  function setFinalStatus(message) {
+    if (finalStatus) finalStatus.textContent = message;
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var text = textarea.value.trim();
+      if (!text) {
+        setFinalStatus('Write a note first.');
+        textarea.focus();
+        return;
+      }
+      if (!FB.storageAvailable()) {
+        setFinalStatus('This browser is blocking saved notes.');
+        return;
+      }
+
+      var existing = finalNote();
+      var now = new Date().toISOString();
+      var note;
+      if (existing) {
+        note = Object.assign({}, existing, {
+          comment: text,
+          updated_at: now,
+          revision: (Number(existing.revision) || 1) + 1,
+          synced_at: ''
+        });
+      } else {
+        note = {
+          id: FB.uid(),
+          created_at: now,
+          layout_id: 'final',
+          layout_name: 'Final notes',
+          page: 'index.html',
+          section_index: 0,
+          section_id: 'final-notes',
+          section_heading: 'Final notes',
+          target_label: 'Final notes',
+          target_tag: 'textarea',
+          target_selector: '#final-notes',
+          offset_x_pct: 0,
+          offset_y_pct: 0,
+          page_x: 0,
+          page_y: 0,
+          rating: '',
+          comment: text,
+          reviewer_id: FB.getReviewerId(),
+          viewport_w: window.innerWidth,
+          viewport_h: window.innerHeight,
+          user_agent: navigator.userAgent,
+          revision: 1
+        };
+      }
+
+      var result = FB.saveNote(note);
+      if (!result.ok) {
+        setFinalStatus('Could not save — this browser is blocking storage.');
+        return;
+      }
+
+      if (FB.syncConfig().endpoint) {
+        setFinalStatus('Saved — sending...');
+        FB.syncNote(note).then(function (res) {
+          setFinalStatus(res.ok ? 'Saved and sent.' : 'Saved on this device. It will retry.');
+        });
+      } else {
+        setFinalStatus('Saved on this device.');
+      }
+    });
+  }
+
+  var existing = finalNote();
+  if (existing) {
+    textarea.value = existing.comment || '';
+    setFinalStatus('Saved.');
+  }
+  if (FB.syncConfig().endpoint && FB.storageAvailable()) FB.syncPending();
+  renderStatus();
+  window.addEventListener('pageshow', renderStatus);
+})();
+</script>
+</body>
+</html>

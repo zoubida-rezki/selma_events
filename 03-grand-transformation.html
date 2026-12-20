@@ -1,0 +1,96 @@
+<!doctype html><html lang="en" data-layout-id="03" data-layout-name="Grand Transformation"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Salma Events — Grand Transformation</title><style>:root{--bg:#171411;--ink:#F5EEE1;--accent:#BFA366;--muted:#302B28;--footer:#302B28}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,sans-serif}h1,h2,h3,.logo{font-family:Georgia,serif;font-weight:400;line-height:1.12}h1{font-size:clamp(3rem,7vw,6.5rem);margin:20px 0}h2{font-size:clamp(2rem,4.5vw,4rem);margin:0 0 36px}h3{font-size:clamp(1.5rem,2.5vw,2.5rem);margin:18px 0}p{max-width:650px;margin:18px auto}small,nav,.eyebrow{letter-spacing:.17em;text-transform:uppercase;font-size:.72rem}a{color:inherit;text-decoration:none}nav{display:flex;justify-content:center;align-items:center;gap:32px;padding:24px;flex-wrap:wrap}.logo{font-size:28px;letter-spacing:.15em;text-align:center}.logo small{display:block}section{padding:100px max(6vw,24px);text-align:center} .photo{min-height:280px;background:linear-gradient(135deg,var(--accent),var(--muted));background-image:var(--image),linear-gradient(135deg,var(--accent),var(--muted));background-size:cover;background-position:center;display:grid;place-items:center;overflow:hidden;transition:transform .4s}.photo span{background:#fffD;color:#40372e;padding:8px 16px;font-size:12px;letter-spacing:.08em}.photo:hover{transform:scale(1.015)}.hero{position:relative;min-height:78vh;display:grid;place-items:center;padding:60px 7%;text-align:center}.hero .photo{position:absolute;inset:0;min-height:0;z-index:0}.hero .photo span{align-self:end;margin-bottom:12px}.hero .copy{position:relative;z-index:1}.hero.overlay .copy{background:#17141180;color:white;padding:35px;max-width:900px}.button,button{display:inline-block;border:1px solid currentColor;padding:14px 24px;background:transparent;color:inherit;font:inherit;cursor:pointer}.button:hover,button:hover{background:var(--accent);color:white}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:26px}.split{display:grid;grid-template-columns:1fr 1fr;gap:7vw;align-items:center;text-align:left;margin:35px 0}.split.reverse .photo{order:2}.split .photo{min-height:440px}.steps small{color:var(--accent);font-size:24px}footer{text-align:center;padding:45px;background:var(--footer);color:#f4ebdd}#inquire{background:var(--footer);color:#f4ebdd}input,select,textarea{font:inherit;padding:12px;width:100%;background:transparent;color:inherit;border:1px solid var(--accent)}option{color:#222}form{max-width:650px;margin:auto;display:grid;gap:16px;text-align:left} @media(max-width:700px){nav{gap:14px}.split{grid-template-columns:1fr;gap:20px}.split.reverse .photo{order:0}section{padding:65px 24px}.split .photo{min-height:300px}.hero{min-height:70vh}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}.compare{position:relative;max-width:1000px;margin:auto;--reveal:50%}.compare .photo{min-height:420px}.compare .after{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--reveal)) 0 0);background:#866444}.compare .after .photo{background-image:var(--image),linear-gradient(120deg,#BFA366,#866444)}.compare input{position:absolute;bottom:12px;left:5%;width:90%;accent-color:var(--accent)}.filters{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:25px}.active{background:var(--accent);color:#171411}
+.photo{position:relative}
+.photo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+@media(prefers-reduced-motion:reduce){.photo video{display:none}}
+.photo span{display:none}
+</style></head><body><nav><a href="#about">About</a><a href="#services">Services</a><a class="logo" href="#">SALMA<small>EVENTS</small></a><a href="#gallery">Gallery</a><a href="#visual-inquiry">Inquire</a></nav><main><header class="hero overlay"><div class="photo" role="img" aria-label="Dramatic finished venue" style="--image:url('images/dramatic-finished-venue.jpg')"><video class="media-video" autoplay muted loop playsinline preload="auto" poster="images/dramatic-finished-venue.jpg" aria-hidden="true"><source src="images/2.mp4" type="video/mp4"></video><span>Dramatic finished venue</span></div><div class="copy"><small>You wish it. We do it.</small><h1>From imagination<br><em>to reality.</em></h1><a class="button" href="#about">Experience the transformation</a></div></header><section id="about"><h2>See the transformation</h2><div class="compare"><div class="photo" role="img" aria-label="Before venue" style="--image:url('images/11.png')"><span>Before venue</span></div><div class="after"><div class="photo" role="img" aria-label="After venue" style="--image:url('images/12.png')"><span>After venue</span></div></div><input aria-label="Reveal decorated venue" type="range" min="0" max="100" value="50" oninput="this.parentElement.style.setProperty('--reveal',this.value+'%')"></div><p>Move the slider to reveal the decorated venue.</p></section><section id=""><h2>What do you imagine?</h2><div class="tiles"><article><div class="photo" role="img" aria-label="Romantic elegance" style="--image:url('images/3.jpg')"><span>Romantic elegance</span></div><h3>Romantic elegance</h3></article><article><div class="photo" role="img" aria-label="Contemporary glamour" style="--image:url('images/7.jpg')"><span>Contemporary glamour</span></div><h3>Contemporary glamour</h3></article><article><div class="photo" role="img" aria-label="Royal traditions" style="--image:url('images/10.jpg')"><span>Royal traditions</span></div><h3>Royal traditions</h3></article><article><div class="photo" role="img" aria-label="Garden romance" style="--image:url('images/1.jpg')"><span>Garden romance</span></div><h3>Garden romance</h3></article></div></section><section id=""><h2>Find your inspiration</h2><p>What atmosphere do you envision?</p><div class="filters" id="styles"><button type="button" data-style="Romantic">Romantic</button><button type="button" data-style="Modern">Modern</button><button type="button" data-style="Traditional">Traditional</button><button type="button" data-style="Glamorous">Glamorous</button></div><div id="style-result"><div class="photo" role="img" aria-label="Romantic style" style="--image:url('images/romantic-style.jpg')"><span>Romantic style</span></div><h3>Soft romance</h3><p>Delicate florals, flowing fabrics and soft lighting.</p></div></section><section id="services"><h2>Designed down to the detail.</h2><div class="tiles"><article><div class="photo" role="img" aria-label="Floral design" style="--image:url('images/3.jpg')"><span>Floral design</span></div><h3>Floral design</h3></article><article><div class="photo" role="img" aria-label="Custom stages" style="--image:url('images/10.jpg')"><span>Custom stages</span></div><h3>Custom stages</h3></article><article><div class="photo" role="img" aria-label="Lighting" style="--image:url('images/2.jpg')"><span>Lighting</span></div><h3>Lighting</h3></article><article><div class="photo" role="img" aria-label="Floor wraps" style="--image:url('images/6.jpg')"><span>Floor wraps</span></div><h3>Floor wraps</h3></article><article><div class="photo" role="img" aria-label="Drapery" style="--image:url('images/5.jpg')"><span>Drapery</span></div><h3>Drapery</h3></article><article><div class="photo" role="img" aria-label="Car decoration" style="--image:url('images/4.jpg')"><span>Car decoration</span></div><h3>Car decoration</h3></article></div></section><section id="gallery"><h2>Our transformations</h2><div class="filters" id="filters"><button data-filter="All">All</button><button data-filter="Weddings">Weddings</button><button data-filter="Engagements">Engagements</button><button data-filter="Henna">Henna</button><button data-filter="Other">Other</button></div><div class="tiles" id="projects"><article data-type="Weddings"><div class="photo" role="img" aria-label="Weddings project" style="--image:url('images/6.jpg')"><span>Weddings project</span></div><h3>Weddings</h3></article><article data-type="Engagements"><div class="photo" role="img" aria-label="Engagements project" style="--image:url('images/9.jpg')"><span>Engagements project</span></div><h3>Engagements</h3></article><article data-type="Henna"><div class="photo" role="img" aria-label="Henna project" style="--image:url('images/8.jpg')"><span>Henna project</span></div><h3>Henna</h3></article><article data-type="Other"><div class="photo" role="img" aria-label="Other project" style="--image:url('images/Ivory.jpg')"><span>Other project</span></div><h3>Other</h3></article></div></section><section id="visual-inquiry" class="salma-form sf-grand">
+<div class="sf-container">
+<div class="sf-heading">
+<h2>What does your dream celebration look like?</h2>
+<p>Select the styles that speak to you.</p>
+</div>
+<form method="post" data-demo-form >
+<div class="sf-style-grid">
+<label class="sf-style-card">
+<div class="sf-photo" role="img" aria-label="Romantic elegance" style="--photo: url('images/3.jpg')">
+<span>Romantic elegance</span>
+</div>
+<span class="sf-style-caption">
+<input type="checkbox" name="style" value="Romantic elegance">Romantic elegance</span>
+</label>
+<label class="sf-style-card">
+<div class="sf-photo" role="img" aria-label="Modern glamour" style="--photo: url('images/2.jpg')">
+<span>Modern glamour</span>
+</div>
+<span class="sf-style-caption">
+<input type="checkbox" name="style" value="Modern glamour">Modern glamour</span>
+</label>
+<label class="sf-style-card">
+<div class="sf-photo" role="img" aria-label="Royal heritage" style="--photo: url('images/10.jpg')">
+<span>Royal heritage</span>
+</div>
+<span class="sf-style-caption">
+<input type="checkbox" name="style" value="Royal heritage">Royal heritage</span>
+</label>
+<label class="sf-style-card">
+<div class="sf-photo" role="img" aria-label="Garden romance" style="--photo: url('images/1.jpg')">
+<span>Garden romance</span>
+</div>
+<span class="sf-style-caption">
+<input type="checkbox" name="style" value="Garden romance">Garden romance</span>
+</label>
+</div>
+<h3>Which details matter most to you?</h3>
+<div class="sf-detail-grid">
+<label class="sf-choice">
+<input type="checkbox" name="services" value="Floral arrangements" >Floral arrangements</label>
+<label class="sf-choice">
+<input type="checkbox" name="services" value="Custom stage" >Custom stage</label>
+<label class="sf-choice">
+<input type="checkbox" name="services" value="Lighting" >Lighting</label>
+<label class="sf-choice">
+<input type="checkbox" name="services" value="Table styling" >Table styling</label>
+<label class="sf-choice">
+<input type="checkbox" name="services" value="Drapery" >Drapery</label>
+<label class="sf-choice">
+<input type="checkbox" name="services" value="Cultural decorations" >Cultural decorations</label>
+</div>
+<div class="sf-row">
+<label>Type of celebration<select name="event_type" required><option value="">Select an option</option><option>Wedding</option><option>Engagement</option><option>Henna ceremony</option><option>Private celebration</option><option>Other</option>
+</select>
+</label>
+<label>Estimated guest count<select name="guest_count" ><option value="">Select an option</option><option>Not sure yet</option><option>Under 50</option><option>50–150</option><option>151–300</option><option>300+</option>
+</select>
+</label>
+</div>
+<div class="sf-row">
+<label>Event date (if known)<input type="date" name="event_date"  >
+</label>
+<label>Event location<input type="text" name="location"  placeholder="City or venue">
+</label>
+</div>
+<label>Inspiration link (optional)<input type="url" name="inspiration"  placeholder="Pinterest board or other link">
+</label>
+<p data-selection-summary aria-live="polite">Selected styles: Still exploring</p>
+<h3>Let’s bring your vision to life.</h3>
+<div class="sf-row">
+<label>Your name<input type="text" name="name" required autocomplete="name">
+</label>
+<label>Email address<input type="email" name="email" required autocomplete="email">
+</label>
+</div>
+<label>Tell us about your vision<textarea name="vision" placeholder="What are you imagining?">
+</textarea>
+</label>
+<button type="submit" disabled>Request my design consultation</button>
+<p class="sf-status" role="status">
+</p>
+</form>
+</div>
+</section></main><footer><div class="logo">SALMA<small>EVENTS</small></div><p>Design prototype · Illustrative content</p></footer><script>document.querySelectorAll('#styles button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#styles button').forEach(x=>x.classList.toggle('active',x===b));const s=b.dataset.style;const descriptions={Romantic:'Delicate florals and soft lighting.',Modern:'Clean lines and contemporary forms.',Traditional:'Meaningful ornamental details.',Glamorous:'Dramatic lighting and luxurious textures.'};const r=document.getElementById('style-result');r.querySelector('h3').textContent=s;r.querySelector('p').textContent=descriptions[s];r.querySelector('.photo span').textContent=s+' style';r.querySelector('.photo').style.setProperty('--image',`url(images/${s.toLowerCase()}-style.jpg)`);});document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('#projects article').forEach(a=>a.hidden=b.dataset.filter!=='All'&&a.dataset.type!==b.dataset.filter);});</script><link rel="stylesheet" href="feedback/feedback.css">
+<link rel="stylesheet" href="feedback/forms.css">
+<script src="feedback/config.js" defer></script>
+<script src="feedback/store.js" defer></script>
+<script src="feedback/feedback.js" defer></script>
+<script src="feedback/forms.js" defer></script>
+</body></html>

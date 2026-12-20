@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-layout-id="selftest" data-layout-name="Self test">
+<head>
+<meta charset="utf-8">
+<title>Feedback self-test</title>
+<link rel="stylesheet" href="feedback/feedback.css">
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#faf7f0;color:#333}
+  main{max-width:720px}
+  h1{font-size:1.2rem}
+  pre{background:#1b1713;color:#f6efe3;padding:16px;border-radius:8px;white-space:pre-wrap;font-size:.82rem}
+  .hint{background:#efe4ce;border-left:3px solid #a58a52;padding:10px 14px;font-size:.85rem}
+</style>
+</head>
+<body>
+<div style="max-width:720px">
+  <h1>Feedback self-test</h1>
+  <p class="hint">Temporary diagnostic page. It exercises the right-click menu, the dialog, the pin and the
+    CSV writer, then removes the test notes it created. Reload afterwards to clear the test pins.
+    Delete <code>public/_selftest.html</code> before sharing the review link.</p>
+  <pre id="result">running…</pre>
+</div>
+
+<!-- Fixture content the test right-clicks -->
+<main>
+  <nav><a id="alink" href="#fixture">Nav link</a></nav>
+  <section id="fixture">
+    <h2>About section</h2>
+    <p>A paragraph inside about.</p>
+    <div class="photo" role="img" aria-label="A photo spot" style="height:120px;background:#ddd"></div>
+  </section>
+</main>
+<div id="outside">Outside the scoped area</div>
+
+<script src="feedback/store.js"></script>
+<script src="feedback/feedback.js"></script>
+<script>
+(function () {
+  var FB = window.FB;
+  var results = [];
+  var errors = [];
+
+  window.addEventListener('error', function (e) { errors.push(String(e.message)); });
+
+  function ok(name, cond, extra) {
+    results.push((cond ? 'PASS ' : 'FAIL ') + name + (cond || extra === undefined ? '' : ' << ' + extra));
+  }
+  function allNotes() {
+    try { return JSON.parse(localStorage.getItem('fb.v1.notes') || '[]'); } catch (e) { return []; }
+  }
+  function testNotes() {
+    return allNotes().filter(function (n) { return n.layout_id === 'selftest'; });
+  }
+  function rememberBaseline() {
+    localStorage.setItem('fb.v1.notes', JSON.stringify(allNotes().filter(function (n) {
+      return n.layout_id !== 'selftest';
+    })));
+    localStorage.removeItem('fb.v1.draft');
+  }
+  function restoreBaseline() {
+    localStorage.setItem('fb.v1.notes', JSON.stringify(allNotes().filter(function (n) {
+      return n.layout_id !== 'selftest';
+    })));
+    localStorage.removeItem('fb.v1.draft');
+  }
+  function ctx(node, opts) {
+    var rect = node.getBoundingClientRect();
+    var ev = new MouseEvent('contextmenu', Object.assign({
+      bubbles: true, cancelable: true,
+      clientX: Math.round(rect.left + rect.width / 2),
+      clientY: Math.round(rect.top + rect.height / 2)
+    }, opts || {}));
+    node.dispatchEvent(ev);
+    return ev;
+  }
+  function menu() { return document.getElementById('fb-menu'); }
+  function backdrop() { return document.querySelector('.fb-backdrop'); }
+  function form() { return document.getElementById('fb-form'); }
+  function esc() { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }
+
+  function run() {
+    ok('store loaded', !!FB && !!FB.toCsv);
+    ok('collection is off in this test page', FB.syncConfig().endpoint === '');
+    ok('pill rendered', !!document.querySelector('.fb-pill'));
+    ok('home button rendered', !!document.querySelector('.fb-home'));
+    ok('home button points at the hub',
+      (document.querySelector('.fb-home') || {}).getAttribute &&
+      /index\.html$/.test(document.querySelector('.fb-home').getAttribute('href')));
+    ok('menu exists and hidden', !!menu() && menu().hidden);
+    ok('dialog exists and hidden', !!backdrop() && backdrop().hidden);
+
+    var shiftEv = ctx(document.querySelector('#fixture h2'), { shiftKey: true });
+    ok('shift+right-click is left to the browser', shiftEv.defaultPrevented === false);
+    ok('shift+right-click keeps menu closed', menu().hidden === true);
+
+    var outEv = ctx(document.getElementById('outside'));
+    ok('outside the page is left alone', outEv.defaultPrevented === false && menu().hidden === true);
+
+    var ev = ctx(document.querySelector('#fixture h2'));
+    ok('right-click is intercepted', ev.defaultPrevented === true);
+    ok('menu opens', menu().hidden === false);
+    ok('menu names the spot', /About section/.test(menu().textContent), menu().textContent);
+    ok('menu offers Leave feedback', /Leave feedback/.test(menu().textContent));
+    ok('link item hidden for non-links', menu().querySelector('[data-act="link"]').hidden === true);
+
+    menu().querySelector('[data-act="note"]').click();
+    ok('menu closes', menu().hidden === true);
+    ok('dialog opens', backdrop().hidden === false);
+    ok('dialog names the spot', /About section/.test(backdrop().textContent));
+
+    form().requestSubmit();
+    ok('empty submit blocked', testNotes().length === 0, JSON.stringify(testNotes().length));
+    ok('empty submit explains why', document.getElementById('fb-error').textContent.length > 0,
+      document.getElementById('fb-error').textContent);
+
+    document.getElementById('fb-r4').click();
+    var comment = 'Comma, "quoted" and\nan em dash \u2014 plus a second line.';
+    var area = document.getElementById('fb-comment');
+    area.value = comment;
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    form().requestSubmit();
+
+    var saved = testNotes();
+    ok('note saved', saved.length === 1, JSON.stringify(saved.length));
+    var note = saved[0] || {};
+    ok('layout id captured', note.layout_id === 'selftest', note.layout_id);
+    ok('layout name captured', note.layout_name === 'Self test', note.layout_name);
+    ok('page captured', String(note.page).indexOf('_selftest') !== -1, note.page);
+    ok('rating captured', note.rating === 4, note.rating);
+    ok('comment captured exactly', note.comment === comment);
+    ok('selector recorded', !!note.target_selector, note.target_selector);
+    ok('offsets are percentages',
+      note.offset_x_pct >= 0 && note.offset_x_pct <= 100 &&
+      note.offset_y_pct >= 0 && note.offset_y_pct <= 100,
+      note.offset_x_pct + ',' + note.offset_y_pct);
+    ok('reviewer id present', typeof note.reviewer_id === 'string' && note.reviewer_id.length > 5);
+    ok('user agent present', typeof note.user_agent === 'string' && note.user_agent.length > 5);
+
+    var pin = document.querySelector('.fb-pin');
+    ok('pin rendered', !!pin);
+    ok('pin numbered', pin && pin.textContent === '1', pin && pin.textContent);
+    ok('pin has a contrast ring',
+      pin && pin.style.getPropertyValue('--fb-ring').toLowerCase() === '#111111',
+      pin && pin.style.getPropertyValue('--fb-ring'));
+    pin.click();
+    ok('edit opens from the pin', backdrop().hidden === false);
+    ok('edit pre-fills the comment', document.getElementById('fb-comment').value === comment);
+    ok('edit pre-fills the rating', document.getElementById('fb-r4').checked === true);
+    esc();
+    ok('escape closes the dialog', backdrop().hidden === true);
+
+    ctx(document.querySelector('.photo'));
+    ok('photo uses its aria-label', /A photo spot/.test(menu().textContent), menu().textContent);
+    esc();
+
+    ctx(document.querySelector('#fixture h2'));
+    menu().querySelector('[data-act="note"]').click();
+    document.getElementById('fb-r2').click();
+    area = document.getElementById('fb-comment');
+    area.value = 'half-written thought';
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    esc();
+    ctx(document.querySelector('#fixture h2'));
+    menu().querySelector('[data-act="note"]').click();
+    ok('draft restored on reopen', area.value === 'half-written thought', area.value);
+    ok('draft restores the rating', document.getElementById('fb-r2').checked === true);
+    esc();
+
+    var csv = FB.toCsv(testNotes(), { bom: true });
+    ok('csv begins with a BOM', csv.charCodeAt(0) === 0xfeff);
+    ok('csv quotes and escapes the comment', csv.indexOf('"Comma, ""quoted"" and') !== -1);
+    ok('csv has 21 columns', csv.split('\r\n')[0].split(',').length === 21);
+
+    restoreBaseline();
+
+    var failed = results.filter(function (r) { return r.indexOf('FAIL') === 0; });
+    document.title = (failed.length ? 'FAILED ' + failed.length : 'ALL PASS') + ' / ' + results.length;
+    document.getElementById('result').textContent =
+      results.join('\n') +
+      (errors.length ? '\n\nJS ERRORS:\n' + errors.join('\n') : '') +
+      '\n\nTest notes removed from storage. Reload to clear the pins.';
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      try {
+        rememberBaseline();
+        run();
+      } catch (err) {
+        restoreBaseline();
+        document.title = 'THREW';
+        document.getElementById('result').textContent = 'THREW: ' + (err && err.stack || err);
+      }
+    }, 250);
+  });
+})();
+</script>
+</body>
+</html>
